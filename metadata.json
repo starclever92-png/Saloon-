@@ -1,0 +1,6 @@
+{
+  "name": "MAISON AEON — Mayfair Hair Atelier & Head Spa",
+  "description": "Architectural luxury hair salon and Japanese head spa in Mayfair, London with direct-to-WhatsApp bespoke appointment booking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
