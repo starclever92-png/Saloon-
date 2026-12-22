@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Copy, ExternalLink, MessageCircle, Plus, X } from 'lucide-react';
 import {
   formatNaira,
@@ -7,6 +7,7 @@ import {
   SALON_STYLES,
   SPECIALISTS,
   TIME_SLOTS,
+  type BookingDay,
 } from '../data/salonData';
 
 interface WhatsAppBookingStudioProps {
@@ -28,10 +29,8 @@ export function WhatsAppBookingStudio({
   selectedSpecialistId,
   onSelectSpecialist,
 }: WhatsAppBookingStudioProps) {
-  const days = useMemo(() => getUpcomingDays(14), []);
-  const firstOpenDay = useMemo(() => days.find((d) => !d.isClosed)?.iso ?? days[0].iso, [days]);
-
-  const [selectedDateIso, setSelectedDateIso] = useState<string>(firstOpenDay);
+  const [days, setDays] = useState<BookingDay[]>([]);
+  const [selectedDateIso, setSelectedDateIso] = useState<string>('');
   const [selectedTime, setSelectedTime] = useState<string>('11:00');
   const [guestName, setGuestName] = useState<string>('');
   const [guestPhone, setGuestPhone] = useState<string>('');
@@ -42,13 +41,18 @@ export function WhatsAppBookingStudio({
   const [showValidationErrors, setShowValidationErrors] = useState<boolean>(false);
   const [dispatched, setDispatched] = useState<boolean>(false);
   const [copied, setCopied] = useState<boolean>(false);
+  const [bookingRef, setBookingRef] = useState<string>('ZC-NEW');
 
   const nameInputRef = useRef<HTMLInputElement>(null);
   const phoneInputRef = useRef<HTMLInputElement>(null);
 
-  const bookingRef = useMemo(() => {
+  useEffect(() => {
+    const upcoming = getUpcomingDays(14);
+    setDays(upcoming);
+    const firstOpen = upcoming.find((d) => !d.isClosed)?.iso ?? upcoming[0]?.iso ?? '';
+    setSelectedDateIso((prev) => prev || firstOpen);
     const suffix = String(Math.floor(1000 + (Date.now() % 9000)));
-    return `ZC-${suffix}`;
+    setBookingRef(`ZC-${suffix}`);
   }, []);
 
   const selectedStyles = useMemo(
@@ -99,7 +103,7 @@ export function WhatsAppBookingStudio({
       `Estimated Total: ${formatNaira(totalPriceNgn)}`,
       `Hair Option: ${hairSource}`,
       `Stylist: ${selectedSpecialist.name}`,
-      `Date: ${selectedDayObj ? selectedDayObj.fullLabel : 'Not selected'}`,
+      `Date: ${selectedDayObj ? selectedDayObj.fullLabel : 'Choose preferred day'}`,
       `Time: ${selectedTime || 'Not selected'}`,
       ``,
       `Name: ${guestName.trim() || '[Your Name]'}`,
@@ -315,7 +319,7 @@ export function WhatsAppBookingStudio({
                 <div
                   role="radiogroup"
                   aria-label="Appointment date"
-                  className="flex items-stretch gap-2.5 overflow-x-auto no-scrollbar snap-x pb-1"
+                  className="flex items-stretch gap-2.5 overflow-x-auto no-scrollbar snap-x pb-1 min-h-[80px]"
                 >
                   {days.map((day) => {
                     const isSelected = selectedDateIso === day.iso;
@@ -588,7 +592,15 @@ export function WhatsAppBookingStudio({
 
               <p className="mt-4 text-xs text-[#C6B1BC] leading-relaxed">
                 No card payment needed online—your message goes straight to our WhatsApp desk (
-                <span className="tabular-nums text-[#F0A6C4]">{SALON_CONFIG.whatsappDisplay}</span>).
+                <a
+                  href={`https://wa.me/${SALON_CONFIG.whatsappNumberE164}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="tabular-nums text-[#F0A6C4] underline underline-offset-2 hover:text-white transition-colors"
+                >
+                  {SALON_CONFIG.whatsappDisplay}
+                </a>
+                ).
               </p>
             </div>
           </aside>

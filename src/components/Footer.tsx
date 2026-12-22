@@ -19,7 +19,17 @@ export function Footer() {
             <p className="text-xs font-semibold text-[#F0A6C4]">Visit Us in Lagos</p>
             <p className="text-white">{SALON_CONFIG.address}</p>
             <p className="text-[#D7C6CF]">{SALON_CONFIG.hours}</p>
-            <p className="text-[#D7C6CF] tabular-nums">WhatsApp: {SALON_CONFIG.whatsappDisplay}</p>
+            <p className="text-[#D7C6CF] tabular-nums">
+              WhatsApp:{' '}
+              <a
+                href={`https://wa.me/${SALON_CONFIG.whatsappNumberE164}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-white underline underline-offset-2 hover:text-[#F0A6C4] transition-colors"
+              >
+                {SALON_CONFIG.whatsappDisplay}
+              </a>
+            </p>
           </div>
 
           <div className="md:col-span-3 space-y-2 text-sm">
@@ -50,7 +60,7 @@ export function Footer() {
         </div>
 
         <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#B9A4B0]">
-          <p>© {new Date().getFullYear()} {SALON_CONFIG.brandName} Lagos.</p>
+          <p>© <span suppressHydrationWarning>{new Date().getFullYear()}</span> {SALON_CONFIG.brandName} Lagos.</p>
           <p>All prices are in Nigerian Naira (₦). Just send a quick WhatsApp if you need to reschedule.</p>
         </div>
       </div>
